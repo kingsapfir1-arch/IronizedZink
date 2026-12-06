@@ -47,7 +47,8 @@ jobs:
           new = '''    // Do not expose persistent mapping to Minecraft on Mali-G57: buffer mapping\n    // fails during RenderSystem initialization. Keep the GLES capability internal.\n    if (g_gles_caps.GL_EXT_buffer_storage) {\n        LOG_I("Not advertising GL_ARB_buffer_storage: persistent mapping disabled for compatibility");\n    }'''
           if text.count(old) != 1:
               raise SystemExit("Could not find the expected GL_ARB_buffer_storage advertisement")
-          path.write_text(text.replace(old, new))
+          text = text.replace(old, new)
+          path.write_text(text)
 
           # Do not advertise sRGB framebuffer-write control on this Mali path.
           # Minecraft may enable GL_FRAMEBUFFER_SRGB based on this capability;
