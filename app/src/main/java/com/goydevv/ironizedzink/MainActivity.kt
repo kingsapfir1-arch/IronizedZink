@@ -46,7 +46,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -160,7 +159,7 @@ fun IronizedZinkApp() {
         }
     }
 
-    val preset = runCatching { Preset.valueOf(presetName) }.getOrDefault(Preset.DEFAULT)
+    val preset = runCatching { Preset.valueOf(presetName) }.getOrDefault(Preset.MALI_COMPAT)
     val customized = !RenderOptions.matches(preset, options)
     val dirty = options != savedOptions || presetName != savedPresetName
     val refreshHz = remember { RefreshRate.currentHz(context) }
@@ -226,7 +225,7 @@ fun IronizedZinkApp() {
             CenterAlignedTopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Ironized Zink", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text("Ironized Zink Mali Compatibility", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text("by GoyDevv", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
                 },
@@ -316,7 +315,7 @@ fun IronizedZinkApp() {
 @Composable
 private fun TechCaption() {
     Text(
-        "Zink + Kopper · desktop OpenGL 4.6 over Vulkan · Mesa ${Zink.MESA_VERSION}",
+        "Mali-focused · desktop OpenGL 3.3 / GLSL 330 via Zink + Vulkan · Mesa ${Zink.MESA_VERSION}",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(vertical = 2.dp, horizontal = 4.dp),
@@ -440,7 +439,6 @@ private fun PresetDetails(preset: Preset, customized: Boolean, refreshHz: Int) {
             Text(preset.description, style = MaterialTheme.typography.bodySmall)
             SpecRow("Minecraft", preset.mcVersions)
             SpecRow("Shaders", preset.shaders)
-            if (preset == Preset.POTATO) SpecRow("Detected refresh rate", "$refreshHz Hz (via VSync)")
         }
     }
 }
@@ -473,15 +471,10 @@ private fun GroupLabel(text: String) {
 private fun PerformanceCard(options: RenderOptions, refreshHz: Int, onChange: (RenderOptions) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp).animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
-            Text("OpenGL version", style = MaterialTheme.typography.labelLarge)
-            Text("Higher = newer Minecraft & shaders; 4.6 is best for Sodium on 26.x.",
+            Text("Graphics target", style = MaterialTheme.typography.labelLarge)
+            Text("Fixed target: Desktop OpenGL 3.3 / GLSL 330. Zink translates this API to Vulkan for the Mali GPU; no higher GL profile is exposed by this build.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("4.6", "4.5", "4.3", "3.3").forEach { v ->
-                    FilterChip(selected = options.glVersion == v, onClick = { onChange(options.copy(glVersion = v)) }, label = { Text(v) })
-                }
-            }
 
             GroupLabel("Threading & scheduling")
             ToggleRow("Threaded GL", "mesa_glthread — offloads GL to a worker thread; higher FPS", options.threadedGl) { onChange(options.copy(threadedGl = it)) }

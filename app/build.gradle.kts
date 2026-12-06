@@ -14,16 +14,17 @@ val hasReleaseSigning: Boolean = !signingKeystoreFile.isNullOrBlank() && file(si
 
 android {
     namespace = "com.goydevv.ironizedzink"
-    compileSdk = 37
+    compileSdk = 36
     ndkVersion = "25.2.9519653"
 
     defaultConfig {
-        applicationId = "com.goydevv.ironizedzink"
+        // Separate package so the original Ironized Zink can remain installed.
+        applicationId = "com.goydevv.ironizedzink.enhanced"
         // Native Zink + Kopper stack is built for Android 26 (NDK r27d).
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "1.2.0-dev"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
