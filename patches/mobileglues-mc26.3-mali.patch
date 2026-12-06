@@ -204,7 +204,7 @@ diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
 index 0000000..0000000 100644
 --- a/MobileGlues-cpp/gles/loader.cpp
 +++ b/MobileGlues-cpp/gles/loader.cpp
-@@ -270,9 +270,15 @@ void InitGLESCapabilities() {
+@@ -270,3 +270,10 @@ void InitGLESCapabilities() {
 -    if (g_gles_caps.GL_EXT_buffer_storage) {
 -        AppendExtension("GL_ARB_buffer_storage");
 -    }
