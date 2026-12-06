@@ -24,13 +24,10 @@ text = text.replace(legacy_env, legacy_env + '\n                put("SFPEW_EGL",
 
 # Give the Ironized MobileGlues renderer its own public version label.
 # Keep upstream versionCode mechanics unchanged; only the displayed versionName changes.
-gradle_file = Path("app/build.gradle.kts")
-gradle_text = gradle_file.read_text(encoding="utf-8")
 old_version = 'versionName = "%d.%02d.%s".format(sfpewMajor, sfpewMinor, gitShortHash)'
-new_version = 'versionName = "26.12"'
-if gradle_text.count(old_version) != 1:
+if text.count(old_version) != 1:
     raise SystemExit("Could not find the expected upstream versionName expression exactly once")
-gradle_file.write_text(gr adle_text.replace(old_version, new_version), encoding="utf-8")
+text = text.replace(old_version, 'versionName = "26.12"')
 
 path.write_text(text, encoding="utf-8")
 print("Configured MobileGlues as the default backend for V2 and legacy FCL renderer metadata.")
