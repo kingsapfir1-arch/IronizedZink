@@ -60,8 +60,7 @@ jobs:
               raise SystemExit("Could not find the expected uniform post-processor call")
           glsl_path.write_text(glsl.replace(
               old_call,
-              "        // Disabled for Minecraft 26.3: the legacy parser corrupts generated uniform structs.\\n"
-              "        // " + old_call.strip()
+              "        // Disabled for Minecraft 26.3: legacy parser corrupts generated uniform structs."
           ))
 
           # Bump the shader-cache key whenever this renderer's post-processing changes.
@@ -73,11 +72,13 @@ jobs:
               raise SystemExit("Could not find the GLSL cache lookup for cache revisioning")
           if "essl = legalize_output_arrays(essl);" not in glsl:
               raise SystemExit("Output-array legalization is missing from the shader converter")
+          key_marker = "    std::string sha256_string(glsl_code);"
+          if glsl.count(key_marker) != 1:
+              raise SystemExit("Could not find the GLSL cache-key initializer")
           glsl = glsl.replace(
-              cache_marker,
-              '    // Ironized compatibility revision: force recompilation of pre-fix cached shaders.\\n'
-              '    sha256_string += "\\n//IRONIZED_MALI_OUTPUT_ARRAY_FIX_2";\\n'
-              + cache_marker
+              key_marker,
+              """    std::string sha256_string(glsl_code);
+              sha256_string += "|IRONIZED_MALI_OUTPUT_ARRAY_FIX_3";"""
           )
           glsl_path.write_text(glsl)
           PY
