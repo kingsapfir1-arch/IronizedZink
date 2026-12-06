@@ -172,7 +172,7 @@ index cf4043d..40b7e40 100644
  
  #define DEBUG 0
  
-@@ -114,6 +116,16 @@ void glGetShaderiv(GLuint shader, GLenum pname, GLint* params) {
+@@ -114,6 +116,19 @@ void glGetShaderiv(GLuint shader, GLenum pname, GLint* params) {
          GLchar infoLog[512];
          GLES.glGetShaderInfoLog(shader, 512, nullptr, infoLog);
          LOG_W_FORCE("Shader %d compilation failed: \n%s", shader, infoLog)
