@@ -115,43 +115,10 @@ index c7eee88..ccab1cc 100644
  
      LOG_D("Originally GLSL to GLSL ES Complete: \n%s", essl.c_str())
      return_code = errc;
-diff --git a/MobileGlues-cpp/gl/multidraw.cpp b/MobileGlues-cpp/gl/multidraw.cpp
-index b925887..566522a 100644
---- a/MobileGlues-cpp/gl/multidraw.cpp
-+++ b/MobileGlues-cpp/gl/multidraw.cpp
-@@ -612,6 +612,20 @@ void glMultiDrawElements(GLenum mode, const GLsizei* count, GLenum type, const v
-     func_ptr(mode, count, type, indices, primcount);
- }
- 
-+static const char* md_backend_name_local(md_backend_t b) {
-+    switch (b) {
-+    case md_backend_t::Auto: return "auto";
-+    case md_backend_t::Unroll: return "unroll";
-+    case md_backend_t::BaseVertex: return "basevertex";
-+    case md_backend_t::Indirect: return "indirect";
-+    case md_backend_t::MultiArrays: return "multiarrays";
-+    case md_backend_t::MultiBaseVertex: return "multibasevertex";
-+    case md_backend_t::MultiIndirect: return "multiindirect";
-+    case md_backend_t::Compute: return "compute";
-+    default: return "unknown";
-+    }
-+}
-+
- typedef void (*glMultiDrawElementsBaseVertex_t)(GLenum, GLsizei*, GLenum, const void* const*, GLsizei, const GLint*);
- 
- void glMultiDrawElementsBaseVertex(GLenum mode, GLsizei* counts, GLenum type, const void* const* indices,
-@@ -639,6 +653,11 @@ void glMultiDrawElementsBaseVertex(GLenum mode, GLsizei* counts, GLenum type, co
-             func_ptr = mg_glMultiDrawElementsBaseVertex_drawelements;
-             break;
-         }
-+        // One line, once per process: which implementation the hot terrain path
-+        // ended up on. The release build has no other way to tell "one driver call
-+        // per batch" apart from "N calls in a loop".
-+        LOG_W_FORCE("multidraw[ElementsBaseVertex] backend = %s",
-+                    md_backend_name_local(multidraw_backend_of(md_entry_t::ElementsBaseVertex)))
-     }
- 
-     func_ptr(mode, counts, type, indices, primcount, basevertex);
+diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+index c7eee88..ccab1cc 100644
+--- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
++++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 @@ -349,4 +349,6 @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
                           int& return_code) {
      std::string sha256_string(glsl_code);
