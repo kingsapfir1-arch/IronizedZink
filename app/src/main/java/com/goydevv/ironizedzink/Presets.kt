@@ -170,7 +170,7 @@ fun buildEnv(options: RenderOptions): LinkedHashMap<String, String> {
     env["MESA_GLSL_VERSION_OVERRIDE"] = glslFor(options.glVersion)
 
     // --- F3 renderer/vendor strings (Mesa reads these driconf options from env) ---
-    env["force_gl_renderer"] = "IronizedZink | OpenGL ${options.glVersion}"
+    env["force_gl_renderer"] = "IronizedZink Enhanced | OpenGL ${options.glVersion}"
     env["force_gl_vendor"] = "GoyDevv"
 
     // --- Shaders & compatibility ---
