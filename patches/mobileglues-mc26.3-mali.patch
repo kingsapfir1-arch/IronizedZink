@@ -152,7 +152,7 @@ index b925887..566522a 100644
      }
  
      func_ptr(mode, counts, type, indices, primcount, basevertex);
-@@ -? +? @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
+@@ -349,5 +349,7 @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
                           int& return_code) {
      std::string sha256_string(glsl_code);
 +    // Invalidate old on-device shader cache entries produced before MC 26.3 compatibility fixes.
@@ -176,6 +176,9 @@ index cf4043d..40b7e40 100644
          GLchar infoLog[512];
          GLES.glGetShaderInfoLog(shader, 512, nullptr, infoLog);
          LOG_W_FORCE("Shader %d compilation failed: \n%s", shader, infoLog)
++        // Include exact ESSL received by the device compiler in latest_game.log.
++        LOG_W_FORCE("IRONIZED_CONVERTED_SHADER_%u_BEGIN\n%s\nIRONIZED_CONVERTED_SHADER_%u_END",
++                    shader, shaderInfo.converted.c_str(), shader)
 +        {
 +            char dump_path[512];
 +            snprintf(dump_path, sizeof(dump_path), "%s/fail_%u.glsl",
