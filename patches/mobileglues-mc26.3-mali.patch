@@ -62,7 +62,7 @@ index c7eee88..ccab1cc 100644
 +
 +std::string legalize_output_arrays(const std::string& glsl) {
 +    static const std::regex re(
-+        R"(layout\(location\s*=\s*(\d+)\)\s*(highp |mediump |lowp )?out\s+(highp |mediump |lowp )?(vec4|vec3|vec2|float|int|ivec4|uvec4)\s+([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]\s*;)");
++        R"(layout\s*\(\s*location\s*=\s*(\d+)[^)]*\)\s*(?:(?:flat|smooth|noperspective|centroid|sample|invariant)\s+)*(highp |mediump |lowp )?out\s+(highp |mediump |lowp )?(vec4|vec3|vec2|float|int|ivec4|uvec4)\s+([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]\s*;)");
 +    struct out_array_t {
 +        std::string name;
 +        int location;
