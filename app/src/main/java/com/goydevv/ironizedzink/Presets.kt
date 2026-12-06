@@ -28,7 +28,7 @@
 package com.goydevv.ironizedzink
 
 object Zink {
-    const val RENDERER_ID = "opengles3_desktopgl_zink_kopper"
+    const val RENDERER_ID = "vulkan_zink"
     const val GL_NAME = "libglxshim.so"
     const val EGL_NAME = "libEGL_mesa.so"
     const val DRIVER_LIB = "libzink_dri.so"
