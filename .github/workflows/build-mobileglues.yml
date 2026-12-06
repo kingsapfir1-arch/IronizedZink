@@ -63,6 +63,23 @@ jobs:
               "        // Disabled for Minecraft 26.3: the legacy parser corrupts generated uniform structs.\\n"
               "        // " + old_call.strip()
           ))
+
+          # Bump the shader-cache key whenever this renderer's post-processing changes.
+          # Existing /sdcard/MG/glsl_cache.tmp entries were generated before the
+          # output-array legalization and would otherwise bypass the fix entirely.
+          glsl = glsl_path.read_text()
+          cache_marker = "    const char* cachedESSL = Cache::get_instance().get(sha256_string.c_str());"
+          if glsl.count(cache_marker) != 1:
+              raise SystemExit("Could not find the GLSL cache lookup for cache revisioning")
+          if "essl = legalize_output_arrays(essl);" not in glsl:
+              raise SystemExit("Output-array legalization is missing from the shader converter")
+          glsl = glsl.replace(
+              cache_marker,
+              '    // Ironized compatibility revision: force recompilation of pre-fix cached shaders.\\n'
+              '    sha256_string += "\\n//IRONIZED_MALI_OUTPUT_ARRAY_FIX_2";\\n'
+              + cache_marker
+          )
+          glsl_path.write_text(glsl)
           PY
 
       - name: Set up JDK 17
