@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, ironized-zink-enhanced-dev ]
   pull_request:
   workflow_dispatch:
 
