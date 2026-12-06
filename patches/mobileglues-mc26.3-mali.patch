@@ -152,7 +152,7 @@ index b925887..566522a 100644
      }
  
      func_ptr(mode, counts, type, indices, primcount, basevertex);
-@@ -349,5 +349,7 @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
+@@ -349,4 +349,6 @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
                           int& return_code) {
      std::string sha256_string(glsl_code);
 +    // Invalidate old on-device shader cache entries produced before MC 26.3 compatibility fixes.
