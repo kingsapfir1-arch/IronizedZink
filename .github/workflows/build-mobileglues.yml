@@ -104,6 +104,69 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/patch_sfpew_for_ironized.py"
 
+      - name: Patch in-app Quality and Performance profiles
+        working-directory: vendor/SimpleFPEWrapper/android-plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base = Path("app/src/main/java/top/mobilegl/sfpew/plugin")
+          activity = base / "MainActivity.java"
+          config = base / "MobileGluesConfig.java"
+          a = activity.read_text(encoding="utf-8")
+          marker = "    private Switch fsr1;\\n"
+          if "private Spinner ironizedProfile;" not in a:
+              if a.count(marker) != 1: raise SystemExit("MainActivity profile field anchor missing")
+              a = a.replace(marker, marker + "    private Spinner ironizedProfile;\\n")
+          marker = "        angle = spinner(R.string.angle, getResources().getStringArray(R.array.angle_options), config.angle);\\n"
+          if "ironizedProfile = new Spinner(this);" not in a:
+              if a.count(marker) != 1: raise SystemExit("MainActivity settings anchor missing")
+              insert = """        text(settings, "Ironized rendering profile (applies after restarting Minecraft)");
+                  ironizedProfile = new Spinner(this);
+                  ironizedProfile.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                          new String[] {"Quality", "Performance"}));
+                  ironizedProfile.setSelection(config.profile == 1 ? 1 : 0);
+                  settings.addView(ironizedProfile);
+
+          """
+              a = a.replace(marker, insert + marker)
+          marker = "        config.angle = angle.getSelectedItemPosition();\\n"
+          if "config.profile = ironizedProfile.getSelectedItemPosition();" not in a:
+              if a.count(marker) != 1: raise SystemExit("MainActivity save anchor missing")
+              a = a.replace(marker, "        config.profile = ironizedProfile.getSelectedItemPosition();\\n" + marker)
+          activity.write_text(a, encoding="utf-8")
+
+          c = config.read_text(encoding="utf-8")
+          marker = "    int fsr1;\\n"
+          if "    int profile;" not in c:
+              if c.count(marker) != 1: raise SystemExit("MobileGluesConfig field anchor missing")
+              c = c.replace(marker, marker + "    int profile;\\n")
+          marker = '        fsr1 = json.optInt("fsr1Setting", 0);\\n'
+          if 'profile = json.optInt("ironizedProfile"' not in c:
+              if c.count(marker) != 1: raise SystemExit("MobileGluesConfig load anchor missing")
+              c = c.replace(marker, marker + '        profile = json.optInt("ironizedProfile", 0) == 1 ? 1 : 0;\\n')
+          marker = '            json.put("fsr1Setting", fsr1);\\n'
+          if 'json.put("ironizedProfile", profile);' not in c:
+              if c.count(marker) != 1: raise SystemExit("MobileGluesConfig save anchor missing")
+              replacement = """            json.put("fsr1Setting", fsr1);
+                      json.put("ironizedProfile", profile);
+                      // Mali-G57 profile: try batched multi-draw with safe fallbacks.
+                      if (profile == 1) {
+                          json.put("multidrawOrderArrays", "multiarrays,unroll");
+                          json.put("multidrawOrderElements", "multiarrays,indirect,unroll");
+                          json.put("multidrawOrderElementsBaseVertex", "multibasevertex,basevertex,indirect,unroll");
+                          json.put("maxGlslCacheSize", 768);
+                      } else {
+                          json.put("multidrawOrderArrays", "unroll");
+                          json.put("multidrawOrderElements", "indirect,unroll");
+                          json.put("multidrawOrderElementsBaseVertex", "indirect,basevertex,unroll,compute");
+                          json.put("maxGlslCacheSize", 478);
+                      }
+          """
+              c = c.replace(marker, replacement)
+          config.write_text(c, encoding="utf-8")
+          print("Added in-app Quality/Performance profiles.")
+          PY
+
       - name: Build APK
         working-directory: vendor/SimpleFPEWrapper/android-plugin
         run: ./gradlew :app:assembleRelease --stacktrace --no-daemon -Psfpew.abis=arm64-v8a
