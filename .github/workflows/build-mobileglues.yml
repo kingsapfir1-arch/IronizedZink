@@ -57,8 +57,8 @@ jobs:
               raise SystemExit("Could not find GLES capability summary for sRGB workaround")
           text = text.replace(
               srgb_marker,
-              '    // IRONIZED: keep GL_FRAMEBUFFER_SRGB disabled on Mali-G57 pending color-path validation.\\n'
-              '    g_gles_caps.GL_EXT_sRGB_write_control = 0;\\n'
+              '    // IRONIZED: keep GL_FRAMEBUFFER_SRGB disabled on Mali-G57 pending color-path validation.\n'
+              '    g_gles_caps.GL_EXT_sRGB_write_control = 0;\n'
               + srgb_marker
           )
           path.write_text(text)
@@ -127,11 +127,11 @@ jobs:
           activity = base / "MainActivity.java"
           config = base / "MobileGluesConfig.java"
           a = activity.read_text(encoding="utf-8")
-          marker = "    private Switch fsr1;\\n"
+          marker = "    private Switch fsr1;\n"
           if "private Spinner ironizedProfile;" not in a:
               if a.count(marker) != 1: raise SystemExit("MainActivity profile field anchor missing")
-              a = a.replace(marker, marker + "    private Spinner ironizedProfile;\\n")
-          marker = "        angle = spinner(R.string.angle, getResources().getStringArray(R.array.angle_options), config.angle);\\n"
+              a = a.replace(marker, marker + "    private Spinner ironizedProfile;\n")
+          marker = "        angle = spinner(R.string.angle, getResources().getStringArray(R.array.angle_options), config.angle);\n"
           if "ironizedProfile = new Spinner(this);" not in a:
               if a.count(marker) != 1: raise SystemExit("MainActivity settings anchor missing")
               insert = """        text(settings, "Ironized rendering profile (applies after restarting Minecraft)");
@@ -143,22 +143,22 @@ jobs:
 
           """
               a = a.replace(marker, insert + marker)
-          marker = "        config.angle = angle.getSelectedItemPosition();\\n"
+          marker = "        config.angle = angle.getSelectedItemPosition();\n"
           if "config.profile = ironizedProfile.getSelectedItemPosition();" not in a:
               if a.count(marker) != 1: raise SystemExit("MainActivity save anchor missing")
-              a = a.replace(marker, "        config.profile = ironizedProfile.getSelectedItemPosition();\\n" + marker)
+              a = a.replace(marker, "        config.profile = ironizedProfile.getSelectedItemPosition();\n" + marker)
           activity.write_text(a, encoding="utf-8")
 
           c = config.read_text(encoding="utf-8")
-          marker = "    int fsr1;\\n"
+          marker = "    int fsr1;\n"
           if "    int profile;" not in c:
               if c.count(marker) != 1: raise SystemExit("MobileGluesConfig field anchor missing")
-              c = c.replace(marker, marker + "    int profile;\\n")
-          marker = '        fsr1 = json.optInt("fsr1Setting", 0);\\n'
+              c = c.replace(marker, marker + "    int profile;\n")
+          marker = '        fsr1 = json.optInt("fsr1Setting", 0);\n'
           if 'profile = json.optInt("ironizedProfile"' not in c:
               if c.count(marker) != 1: raise SystemExit("MobileGluesConfig load anchor missing")
-              c = c.replace(marker, marker + '        profile = json.optInt("ironizedProfile", 0) == 1 ? 1 : 0;\\n')
-          marker = '            json.put("fsr1Setting", fsr1);\\n'
+              c = c.replace(marker, marker + '        profile = json.optInt("ironizedProfile", 0) == 1 ? 1 : 0;\n')
+          marker = '            json.put("fsr1Setting", fsr1);\n'
           if 'json.put("ironizedProfile", profile);' not in c:
               if c.count(marker) != 1: raise SystemExit("MobileGluesConfig save anchor missing")
               replacement = """            json.put("fsr1Setting", fsr1);
