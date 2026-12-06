@@ -49,6 +49,20 @@ jobs:
               raise SystemExit("Could not find the expected GL_ARB_buffer_storage advertisement")
           path.write_text(text.replace(old, new))
 
+          # Do not advertise sRGB framebuffer-write control on this Mali path.
+          # Minecraft may enable GL_FRAMEBUFFER_SRGB based on this capability;
+          # the GLES driver/display path appears to produce washed-out output.
+          srgb_marker = '    LOG_I("%sDetected GL_EXT_multi_draw_indirect!",'
+          if text.count(srgb_marker) != 1:
+              raise SystemExit("Could not find GLES capability summary for sRGB workaround")
+          text = text.replace(
+              srgb_marker,
+              '    // IRONIZED: keep GL_FRAMEBUFFER_SRGB disabled on Mali-G57 pending color-path validation.\\n'
+              '    g_gles_caps.GL_EXT_sRGB_write_control = 0;\\n'
+              + srgb_marker
+          )
+          path.write_text(text)
+
           # The old uniform-declaration rewriter scans translated ESSL text and
           # can mistake generated struct/type tokens for uniform declarations.
           # Minecraft 26.3 terrain shaders then reference missing _uniform/param
