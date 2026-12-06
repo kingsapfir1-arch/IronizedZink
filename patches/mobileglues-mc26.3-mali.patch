@@ -182,3 +182,20 @@ index cf4043d..40b7e40 100644
          LOG_W_FORCE("Now try to cheat.")
          *params = GL_TRUE;
      }
+
+diff --git a/MobileGlues-cpp/config/settings.cpp b/MobileGlues-cpp/config/settings.cpp
+index 43d5dd0..0000000 100644
+--- a/MobileGlues-cpp/config/settings.cpp
++++ b/MobileGlues-cpp/config/settings.cpp
+@@ -40,8 +40,12 @@
+     AngleConfig angleConfig =
+         success ? static_cast<AngleConfig>(config_get_int("enableANGLE")) : AngleConfig::DisableIfPossible;
+-    NoErrorConfig noErrorConfig =
+-        success ? static_cast<NoErrorConfig>(config_get_int("enableNoError")) : NoErrorConfig::Auto;
++    // Minecraft 26.3 snapshots require shader/program error tolerance on MobileGlues.
++    // Keep an explicit user choice, but default an absent key to Level1 (Partial).
++    int noErrorConfigValue = success ? config_get_int("enableNoError") : -1;
++    NoErrorConfig noErrorConfig = noErrorConfigValue < 0
++                                      ? NoErrorConfig::Level1
++                                      : static_cast<NoErrorConfig>(noErrorConfigValue);
+     bool enableExtComputeShader = success ? (config_get_int("enableExtComputeShader") > 0) : false;
