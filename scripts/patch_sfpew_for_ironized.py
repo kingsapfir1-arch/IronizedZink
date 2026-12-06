@@ -27,7 +27,7 @@ text = text.replace(legacy_env, legacy_env + '\n                put("SFPEW_EGL",
 old_version = 'versionName = "%d.%02d.%s".format(sfpewMajor, sfpewMinor, gitShortHash)'
 if text.count(old_version) != 1:
     raise SystemExit("Could not find the expected upstream versionName expression exactly once")
-text = text.replace(old_version, 'versionName = "26.12"')
+text = text.replace(old_version, 'versionName = "26.13"')
 
 path.write_text(text, encoding="utf-8")
 print("Configured MobileGlues as the default backend for V2 and legacy FCL renderer metadata.")
