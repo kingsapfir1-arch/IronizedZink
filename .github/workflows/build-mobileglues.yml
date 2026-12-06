@@ -31,9 +31,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: MobileGL-Dev/MobileGlues
-          ref: e341beb88fea57e9e4153d36efa0ba1333f77dc0
+          ref: 97558a69157b033b890958b1e49258c5b51a80c6
           path: vendor/SimpleFPEWrapper/android-plugin/backends/MobileGlues
           submodules: recursive
+
+      - name: Apply Minecraft 26.3 shader compatibility patch
+        run: |
+          git -C vendor/SimpleFPEWrapper/android-plugin/backends/MobileGlues apply --check "$GITHUB_WORKSPACE/patches/mobileglues-mc26.3-mali.patch"
+          git -C vendor/SimpleFPEWrapper/android-plugin/backends/MobileGlues apply "$GITHUB_WORKSPACE/patches/mobileglues-mc26.3-mali.patch"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -66,6 +71,8 @@ jobs:
           test -n "$APK"
           mkdir -p dist
           cp "$APK" dist/Ironized-MobileGlues-arm64-v8a.apk
+          unzip -Z1 dist/Ironized-MobileGlues-arm64-v8a.apk | grep -Fx "lib/arm64-v8a/libmobileglues.so"
+          unzip -Z1 dist/Ironized-MobileGlues-arm64-v8a.apk | grep -Fx "lib/arm64-v8a/libSimpleFPEWrapper.so"
           ls -lh dist/Ironized-MobileGlues-arm64-v8a.apk
 
       - name: Upload APK artifact
