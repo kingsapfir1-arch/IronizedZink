@@ -152,3 +152,19 @@ The build workflow is triggered by pushes to `ironized-mobileglues` and can
 also be started manually from the Actions tab. A successful run uploads
 `Ironized-MobileGlues-arm64-v8a.apk`. Device-side validation on FCL 1.3.5.0,
 Minecraft 26.3 and Mali-G57 MC2 is still required.
+
+
+## Experimental Minecraft 26.3 Mali build
+
+The `mobileglues-mc26.3-mali` branch builds a separate ARM64 renderer using
+MobileGlues source revision `97558a69157b033b890958b1e49258c5b51a80c6` plus
+a targeted community compatibility patch for Minecraft 26.3 shader translation.
+It fixes the `uniform` token rewrite and dynamic fragment-output array indexing,
+adds translated-shader dumps and MultiDraw backend diagnostics, and defaults an
+absent `enableNoError` setting to Level1 (Partial) for 26.3 compatibility.
+The risky compute-first MultiDraw optimization from the community patch is
+intentionally omitted for Mali until device testing confirms it is safe.
+
+This patch is unofficial and has only limited community device validation; it
+must still be tested on the target Mali-G57 MC2 device. A successful APK build
+is not proof of runtime compatibility.
