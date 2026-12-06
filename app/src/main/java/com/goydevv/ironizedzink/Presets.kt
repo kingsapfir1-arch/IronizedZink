@@ -45,64 +45,25 @@ enum class Preset(
     val shaders: String,
     val expect: String,
     val description: String,
-    val recommended: Boolean = false,
+    val recommended: Boolean = true,
 ) {
-    POTATO(
-        displayName = "Potato",
-        tagline = "Absolute maximum FPS",
-        highlight = "Fastest",
-        mcVersions = "1.8 → latest (incl. 26.x)",
-        shaders = "Not recommended",
-        expect = "Highest FPS · capped to your display's refresh rate · out-of-order draw + lazy descriptors + big cores",
-        description = "Everything tuned for raw frame rate: OpenGL 4.6, threaded GL, " +
-            "big-core affinity, out-of-order drawing and Zink lazy descriptors. Frame rate " +
-            "is capped to your display's own refresh rate (via VSync) instead of running " +
-            "fully uncapped, which wastes battery/heat for frames your screen can't show " +
-            "and was also the root cause of a hand/GUI depth-ordering glitch when combined " +
-            "with the no-error fast path. Best on weak devices at low render distance " +
-            "without shaders.",
-    ),
-    PERFORMANCE(
-        displayName = "Performance",
-        tagline = "High FPS with Sodium & light shaders",
-        highlight = "High FPS",
-        mcVersions = "1.20.x → latest (incl. 26.x)",
-        shaders = "Light (e.g. Complementary — low/medium)",
-        expect = "High FPS · out-of-order draw · shader-ready",
-        description = "Full OpenGL 4.6 with threaded GL, big-core affinity, out-of-order " +
-            "drawing and relaxed GLSL for shaders. Tuned for Sodium/Iris on mid-range and " +
-            "flagship devices, without the undefined-behavior no-error fast path that can " +
-            "cause visual glitches when stacked with out-of-order drawing.",
-    ),
-    DEFAULT(
-        displayName = "Default",
-        tagline = "Balanced Zink + shaders",
-        highlight = "Balanced",
-        mcVersions = "1.16.x → latest (incl. 26.x)",
-        shaders = "Full (Iris / OptiFine)",
-        expect = "Smooth & stable · VSync on · full OpenGL 4.6 + shader compatibility",
-        description = "The recommended profile: OpenGL 4.6 with the compatibility knobs " +
-            "shaders rely on, threaded GL and VSync for smooth, tear-free frames. A great " +
-            "starting point for most devices.",
-        recommended = true,
-    ),
-    MAX_COMPAT(
-        displayName = "Max Compatibility",
-        tagline = "Run everything — versions, shaders & mods",
-        highlight = "Runs everything",
-        mcVersions = "All versions (1.8 → latest 26.x)",
-        shaders = "Full + heavy shader packs",
-        expect = "Correctness over speed · threaded GL off · widest mod/shader support",
-        description = "Favours correctness over raw speed: full OpenGL 4.6, relaxed GLSL, " +
-            "all extensions exposed and VSync, with threaded GL, out-of-order drawing and " +
-            "every experimental option off. The safest choice when something won't load " +
-            "elsewhere.",
+    MALI_COMPAT(
+        displayName = "Mali Compatibility",
+        tagline = "Single target profile for Mali + FCL",
+        highlight = "Recommended",
+        mcVersions = "Target: Minecraft 26.3 (testing required)",
+        shaders = "No shader compatibility guarantee",
+        expect = "Desktop OpenGL 3.3 / GLSL 330 through Zink + Vulkan",
+        description = "A focused profile for the Mali-G57 device family and Fold Craft Launcher. " +
+            "Zink translates desktop OpenGL calls to the device Vulkan driver; the GPU itself " +
+            "does not need native desktop OpenGL support. Runtime compatibility must be verified " +
+            "on the target device.",
     );
 }
 
 /** Tunable options — each maps to a real, verified Mesa/Zink/Pojav environment variable. */
 data class RenderOptions(
-    val glVersion: String = "4.6",
+    val glVersion: String = "3.3",
     // Performance
     val threadedGl: Boolean = true,          // mesa_glthread
     val bigCoreAffinity: Boolean = false,    // POJAV_BIG_CORE_AFFINITY
@@ -123,36 +84,21 @@ data class RenderOptions(
     val hasUnsafeCombo: Boolean get() = noError && outOfOrder
 
     companion object {
-        fun forPreset(preset: Preset): RenderOptions = when (preset) {
-            // Potato: max FPS, but VSync stays ON so the frame rate is capped to the
-            // display's real refresh rate instead of running uncapped (which burns
-            // battery/heat for frames the screen can never show) and no-error is left
-            // OFF so it never combines with out-of-order (the hand/GUI glitch cause).
-            Preset.POTATO -> RenderOptions(
-                glVersion = "4.6", threadedGl = true, bigCoreAffinity = true, outOfOrder = true,
-                noError = false, vsync = true, relaxGlsl = false, allExtensions = true,
-                shaderCache = true, singleFileCache = true, lazyDescriptors = true,
-                inlineUniforms = false, forceSoftware = false,
-            )
-            Preset.PERFORMANCE -> RenderOptions(
-                glVersion = "4.6", threadedGl = true, bigCoreAffinity = true, outOfOrder = true,
-                noError = false, vsync = false, relaxGlsl = true, allExtensions = true,
-                shaderCache = true, singleFileCache = true, lazyDescriptors = false,
-                inlineUniforms = false, forceSoftware = false,
-            )
-            Preset.DEFAULT -> RenderOptions(
-                glVersion = "4.6", threadedGl = true, bigCoreAffinity = false, outOfOrder = false,
-                noError = false, vsync = true, relaxGlsl = true, allExtensions = true,
-                shaderCache = true, singleFileCache = true, lazyDescriptors = false,
-                inlineUniforms = false, forceSoftware = false,
-            )
-            Preset.MAX_COMPAT -> RenderOptions(
-                glVersion = "4.6", threadedGl = false, bigCoreAffinity = false, outOfOrder = false,
-                noError = false, vsync = true, relaxGlsl = true, allExtensions = true,
-                shaderCache = true, singleFileCache = false, lazyDescriptors = false,
-                inlineUniforms = false, forceSoftware = false,
-            )
-        }
+        fun forPreset(preset: Preset): RenderOptions = RenderOptions(
+            glVersion = "3.3",
+            threadedGl = true,
+            bigCoreAffinity = true,
+            outOfOrder = false,
+            noError = false,
+            vsync = true,
+            relaxGlsl = true,
+            allExtensions = true,
+            shaderCache = true,
+            singleFileCache = true,
+            lazyDescriptors = false,
+            inlineUniforms = false,
+            forceSoftware = false,
+        )
 
         fun matches(preset: Preset, options: RenderOptions): Boolean = forPreset(preset) == options
     }
@@ -166,11 +112,11 @@ fun buildEnv(options: RenderOptions): LinkedHashMap<String, String> {
     env["POJAV_RENDERER"] = Zink.RENDERER_ID
     env["LIBGL_ES"] = "3"
     env["MESA_LOADER_DRIVER_OVERRIDE"] = "zink"
-    env["MESA_GL_VERSION_OVERRIDE"] = options.glVersion
-    env["MESA_GLSL_VERSION_OVERRIDE"] = glslFor(options.glVersion)
+    env["MESA_GL_VERSION_OVERRIDE"] = "3.3"
+    env["MESA_GLSL_VERSION_OVERRIDE"] = "330"
 
     // --- F3 renderer/vendor strings (Mesa reads these driconf options from env) ---
-    env["force_gl_renderer"] = "IronizedZink Enhanced | OpenGL ${options.glVersion}"
+    env["force_gl_renderer"] = "IronizedZink Mali Compatibility | OpenGL 3.3"
     env["force_gl_vendor"] = "GoyDevv"
 
     // --- Shaders & compatibility ---
@@ -205,9 +151,7 @@ fun buildEnv(options: RenderOptions): LinkedHashMap<String, String> {
     return env
 }
 
-private fun glslFor(glVersion: String): String = when (glVersion) {
-    "4.6" -> "460"; "4.5" -> "450"; "4.3" -> "430"; "3.3" -> "330"; else -> "460"
-}
+private fun glslFor(glVersion: String): String = "330"
 
 fun LinkedHashMap<String, String>.toEnvFile(): String =
     entries.joinToString(separator = "\n") { "${it.key}=${it.value}" } + "\n"
