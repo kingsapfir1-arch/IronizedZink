@@ -31,3 +31,5 @@ text = text.replace(old_version, 'versionName = "26.13"')
 
 path.write_text(text, encoding="utf-8")
 print("Configured MobileGlues as the default backend for V2 and legacy FCL renderer metadata.")
+
+# Profile UI and Mali color-path test are applied by the build workflow.
