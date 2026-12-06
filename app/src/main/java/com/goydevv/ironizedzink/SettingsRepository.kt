@@ -30,15 +30,15 @@ object SettingsRepository {
     private const val KEY_SW = "force_software"
 
     fun loadPreset(context: Context): Preset =
-        runCatching { Preset.valueOf(prefs(context).getString(KEY_PRESET, Preset.DEFAULT.name)!!) }
-            .getOrDefault(Preset.DEFAULT)
+        runCatching { Preset.valueOf(prefs(context).getString(KEY_PRESET, Preset.MALI_COMPAT.name)!!) }
+            .getOrDefault(Preset.MALI_COMPAT)
 
     fun loadOptions(context: Context): RenderOptions {
         val p = prefs(context)
         val base = RenderOptions.forPreset(loadPreset(context))
         if (!p.contains(KEY_GL)) return base
         return RenderOptions(
-            glVersion = p.getString(KEY_GL, base.glVersion) ?: base.glVersion,
+            glVersion = "3.3",
             threadedGl = p.getBoolean(KEY_THREADED, base.threadedGl),
             bigCoreAffinity = p.getBoolean(KEY_BIGCORE, base.bigCoreAffinity),
             outOfOrder = p.getBoolean(KEY_OOO, base.outOfOrder),
