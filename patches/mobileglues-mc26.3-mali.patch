@@ -199,3 +199,22 @@ index 43d5dd0..0000000 100644
 +                                      ? NoErrorConfig::Level1
 +                                      : static_cast<NoErrorConfig>(noErrorConfigValue);
      bool enableExtComputeShader = success ? (config_get_int("enableExtComputeShader") > 0) : false;
+
+diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
+index 0000000..0000000 100644
+--- a/MobileGlues-cpp/gles/loader.cpp
++++ b/MobileGlues-cpp/gles/loader.cpp
+@@ -270,9 +270,15 @@ void InitGLESCapabilities() {
+-    if (g_gles_caps.GL_EXT_buffer_storage) {
+-        AppendExtension("GL_ARB_buffer_storage");
+-    }
++    // Minecraft 26.3 selects persistent-mapped ring buffers when this desktop
++    // extension is advertised. On the target Mali-G57 path, buffer creation
++    // succeeds but glMapBuffer fails during RenderSystem initialization.
++    // EXT_buffer_storage on the GLES backend is therefore not sufficient proof
++    // that the desktop persistent-mapping contract is usable. Keep the native
++    // GLES capability internally, but do not expose ARB_buffer_storage to the
++    // desktop application; Minecraft then uses its mutable-buffer fallback.
++    if (g_gles_caps.GL_EXT_buffer_storage) {
++        LOG_I("Not advertising GL_ARB_buffer_storage: persistent mapping disabled for compatibility");
++    }
