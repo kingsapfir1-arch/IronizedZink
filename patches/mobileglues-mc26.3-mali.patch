@@ -187,7 +187,7 @@ diff --git a/MobileGlues-cpp/config/settings.cpp b/MobileGlues-cpp/config/settin
 index 43d5dd0..0000000 100644
 --- a/MobileGlues-cpp/config/settings.cpp
 +++ b/MobileGlues-cpp/config/settings.cpp
-@@ -46,5 +46,7 @@
+@@ -46,5 +46,9 @@
      AngleConfig angleConfig =
          success ? static_cast<AngleConfig>(config_get_int("enableANGLE")) : AngleConfig::DisableIfPossible;
 -    NoErrorConfig noErrorConfig =
