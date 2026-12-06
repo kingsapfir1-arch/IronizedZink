@@ -2,7 +2,7 @@ name: Build Ironized MobileGlues
 
 on:
   push:
-    branches: [ironized-mobileglues]
+    branches: [ironized-mobileglues, mobileglues-mc26.3-mali]
   workflow_dispatch:
 
 permissions:
