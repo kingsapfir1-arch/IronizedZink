@@ -168,3 +168,5 @@ intentionally omitted for Mali until device testing confirms it is safe.
 This patch is unofficial and has only limited community device validation; it
 must still be tested on the target Mali-G57 MC2 device. A successful APK build
 is not proof of runtime compatibility.
+
+<!-- CI rebuild trigger after correcting the unified patch hunk counts. -->
