@@ -44,7 +44,7 @@ jobs:
           cache-dependency-path: vendor/SimpleFPEWrapper/android-plugin/gradle/wrapper/gradle-wrapper.properties
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android toolchain
         run: |
