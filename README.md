@@ -170,3 +170,5 @@ must still be tested on the target Mali-G57 MC2 device. A successful APK build
 is not proof of runtime compatibility.
 
 <!-- CI rebuild trigger after correcting the unified patch hunk counts. -->
+
+<!-- Rebuild after normalizing patch line endings. -->
