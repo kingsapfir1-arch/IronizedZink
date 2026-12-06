@@ -134,3 +134,21 @@ v3.0** — see [LICENSE](LICENSE). Bundled Mesa/Zink binaries are MIT-licensed; 
 
 *Not affiliated with Mojang, the Mesa project, the FCL team, or the ZalithLauncher team.
 Minecraft is a trademark of Mojang Synergies AB.*
+
+
+## Experimental MobileGlues build (FCL)
+
+The separate `ironized-mobileglues` branch adds a GitHub Actions build for an
+arm64-v8a MobileGlues-based renderer APK. It uses the upstream
+[SimpleFPEWrapper](https://github.com/MobileGL-Dev/SimpleFPEWrapper) with the
+[MobileGlues](https://github.com/MobileGL-Dev/MobileGlues) backend, pinned to
+known source revisions. The legacy FCL renderer environment selects
+`SFPEW_EGL=libmobileglues.so` so launchers that only read the V1 plugin
+metadata do not silently fall back to the device's system GLES driver.
+
+This is an experimental, separate APK artifact; it does not replace the
+original Zink APK or merge the upstream wrapper into the Ironized Zink app UI.
+The build workflow is triggered by pushes to `ironized-mobileglues` and can
+also be started manually from the Actions tab. A successful run uploads
+`Ironized-MobileGlues-arm64-v8a.apk`. Device-side validation on FCL 1.3.5.0,
+Minecraft 26.3 and Mali-G57 MC2 is still required.
