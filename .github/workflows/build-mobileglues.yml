@@ -39,6 +39,16 @@ jobs:
         run: |
           git -C vendor/SimpleFPEWrapper/android-plugin/backends/MobileGlues apply --check "$GITHUB_WORKSPACE/patches/mobileglues-mc26.3-mali.patch"
           git -C vendor/SimpleFPEWrapper/android-plugin/backends/MobileGlues apply "$GITHUB_WORKSPACE/patches/mobileglues-mc26.3-mali.patch"
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("vendor/SimpleFPEWrapper/android-plugin/backends/MobileGlues/MobileGlues-cpp/gles/loader.cpp")
+          text = path.read_text()
+          old = '''    if (g_gles_caps.GL_EXT_buffer_storage) {\n        AppendExtension("GL_ARB_buffer_storage");\n    }'''
+          new = '''    // Do not expose persistent mapping to Minecraft on Mali-G57: buffer mapping\n    // fails during RenderSystem initialization. Keep the GLES capability internal.\n    if (g_gles_caps.GL_EXT_buffer_storage) {\n        LOG_I("Not advertising GL_ARB_buffer_storage: persistent mapping disabled for compatibility");\n    }'''
+          if text.count(old) != 1:
+              raise SystemExit("Could not find the expected GL_ARB_buffer_storage advertisement")
+          path.write_text(text.replace(old, new))
+          PY
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
