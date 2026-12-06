@@ -48,6 +48,21 @@ jobs:
           if text.count(old) != 1:
               raise SystemExit("Could not find the expected GL_ARB_buffer_storage advertisement")
           path.write_text(text.replace(old, new))
+
+          # The old uniform-declaration rewriter scans translated ESSL text and
+          # can mistake generated struct/type tokens for uniform declarations.
+          # Minecraft 26.3 terrain shaders then reference missing _uniform/param
+          # symbols. Preserve SPIRV-Cross output verbatim instead.
+          glsl_path = Path("vendor/SimpleFPEWrapper/android-plugin/backends/MobileGlues/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp")
+          glsl = glsl_path.read_text()
+          old_call = "        converted = process_uniform_declarations(converted);"
+          if glsl.count(old_call) != 1:
+              raise SystemExit("Could not find the expected uniform post-processor call")
+          glsl_path.write_text(glsl.replace(
+              old_call,
+              "        // Disabled for Minecraft 26.3: the legacy parser corrupts generated uniform structs.\\n"
+              "        // " + old_call.strip()
+          ))
           PY
 
       - name: Set up JDK 17
