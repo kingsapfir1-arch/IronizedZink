@@ -159,7 +159,7 @@ fun IronizedZinkApp() {
         }
     }
 
-    val preset = runCatching { Preset.valueOf(presetName) }.getOrDefault(Preset.DEFAULT)
+    val preset = runCatching { Preset.valueOf(presetName) }.getOrDefault(Preset.MALI_COMPAT)
     val customized = !RenderOptions.matches(preset, options)
     val dirty = options != savedOptions || presetName != savedPresetName
     val refreshHz = remember { RefreshRate.currentHz(context) }
@@ -439,7 +439,6 @@ private fun PresetDetails(preset: Preset, customized: Boolean, refreshHz: Int) {
             Text(preset.description, style = MaterialTheme.typography.bodySmall)
             SpecRow("Minecraft", preset.mcVersions)
             SpecRow("Shaders", preset.shaders)
-            if (preset == Preset.POTATO) SpecRow("Detected refresh rate", "$refreshHz Hz (via VSync)")
         }
     }
 }
