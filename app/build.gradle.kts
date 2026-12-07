@@ -14,7 +14,7 @@ val hasReleaseSigning: Boolean = !signingKeystoreFile.isNullOrBlank() && file(si
 
 android {
     namespace = "com.goydevv.ironizedzink"
-    compileSdk = 37
+    compileSdk = 36
     ndkVersion = "25.2.9519653"
 
     defaultConfig {
