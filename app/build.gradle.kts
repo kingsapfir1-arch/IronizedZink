@@ -22,15 +22,15 @@ android {
         // Native Zink + Kopper stack is built for Android 26 (NDK r27d).
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.1.0"
+        versionCode = 261200
+        versionName = "26.12"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 
         // Only ship the ABIs we actually provide native libraries for.
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
